@@ -1,49 +1,50 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
-local opt = vim.opt
-local map = vim.keymap.set
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.signcolumn = "yes"
+vim.opt.cursorline = true
+vim.opt.colorcolumn = "80,120"
+vim.opt.background = "dark"
+vim.opt.winborder = "rounded"
 
-opt.number = true
-opt.relativenumber = true
-opt.signcolumn = "yes"
-opt.cursorline = true
-opt.colorcolumn = "80,120"
-opt.termguicolors = true
-opt.background = "dark"
-opt.winborder = "rounded"
+vim.opt.wrap = false
+vim.opt.scrolloff = 7
+vim.opt.sidescrolloff = 5
+vim.opt.smoothscroll = true
+vim.opt.splitbelow = true
+vim.opt.splitright = true
+vim.opt.splitkeep = "screen"
+vim.opt.mouse = ""
 
-opt.wrap = false
-opt.scrolloff = 7
-opt.sidescrolloff = 5
-opt.splitbelow = true
-opt.splitright = true
-opt.splitkeep = "screen"
-opt.mouse = ""
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.hlsearch = false
+vim.opt.inccommand = "split"
 
-opt.ignorecase = true
-opt.smartcase = true
-opt.incsearch = true
-opt.hlsearch = false
-opt.inccommand = "split"
+vim.opt.tabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.softtabstop = 4
+vim.opt.expandtab = true
 
-opt.tabstop = 4
-opt.shiftwidth = 4
-opt.softtabstop = 4
-opt.expandtab = true
-opt.smartindent = true
+vim.opt.virtualedit = "block"
+vim.opt.completeopt = { "menuone", "noselect", "popup" }
+vim.opt.clipboard = "unnamedplus"
+vim.opt.confirm = true
 
-opt.virtualedit = "block"
-opt.completeopt = { "menuone", "noselect", "popup" }
-opt.clipboard = "unnamedplus"
-opt.confirm = true
+vim.opt.undofile = true
+vim.opt.swapfile = false
+vim.opt.updatetime = 250
+vim.opt.shortmess:append("c")
 
-opt.undofile = true
-opt.swapfile = false
-opt.updatetime = 250
-opt.shortmess:append("c")
+if vim.fn.executable("rg") == 1 then
+    vim.opt.grepprg = "rg --vimgrep --smart-case"
+    vim.opt.grepformat = "%f:%l:%c:%m"
+end
 
 vim.g.netrw_banner = 0
+vim.g.netrw_keepdir = 0
 vim.g.netrw_liststyle = 3
 
 vim.g.gruvbox_material_background = "medium"
@@ -53,31 +54,57 @@ vim.pack.add({
     { src = "https://github.com/sainnhe/gruvbox-material" },
 })
 
+vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("CustomHighlights", { clear = true }),
+    callback = function()
+        vim.api.nvim_set_hl(0, "ColorColumn", { bg = "#45403d" })
+    end,
+})
+
 vim.cmd.colorscheme("gruvbox-material")
-vim.api.nvim_set_hl(0, "ColorColumn", { bg = "#45403d" })
 
-map("n", "<C-h>", "<C-w>h", { desc = "Window left" })
-map("n", "<C-j>", "<C-w>j", { desc = "Window down" })
-map("n", "<C-k>", "<C-w>k", { desc = "Window up" })
-map("n", "<C-l>", "<C-w>l", { desc = "Window right" })
+vim.diagnostic.config({
+    virtual_text = { current_line = true },
+    severity_sort = true,
+})
 
-map("n", "n", "nzzzv")
-map("n", "N", "Nzzzv")
-map("n", "<C-d>", "<C-d>zz")
-map("n", "<C-u>", "<C-u>zz")
+vim.lsp.config("rust_analyzer", {
+    cmd = { "rust-analyzer" },
+    filetypes = { "rust" },
+    root_markers = { "Cargo.toml", "rust-project.json", ".git" },
+    settings = {
+        ["rust-analyzer"] = {
+            cargo = { allFeatures = true },
+            checkOnSave = true,
+            check = { command = "clippy" },
+        },
+    },
+})
 
-map("x", "J", ":m '>+1<CR>gv=gv")
-map("x", "K", ":m '<-2<CR>gv=gv")
+vim.lsp.enable({ "rust_analyzer" })
 
-map("n", "<leader>w", "<cmd>write<CR>", { desc = "Save file" })
-map("n", "<leader>x", "<cmd>x<CR>", { desc = "Save file and exit" })
-map("n", "<leader>e", "<cmd>Explore<CR>", { desc = "File explorer" })
+vim.api.nvim_create_autocmd("LspAttach", {
+    desc = "Enable native LSP completion",
+    group = vim.api.nvim_create_augroup("NativeLsp", { clear = true }),
+    callback = function(ev)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if client and client:supports_method("textDocument/completion") then
+            vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+        end
+    end,
+})
 
-local highlight_yank = vim.hl.hl_op or vim.hl.on_yank
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
+    callback = function(ev)
+        pcall(vim.treesitter.start, ev.buf)
+    end,
+})
 
 vim.api.nvim_create_autocmd("TextYankPost", {
     desc = "Highlight yanked text",
+    group = vim.api.nvim_create_augroup("HighlightYank", { clear = true }),
     callback = function()
-        highlight_yank({ higroup = "Visual", timeout = 150 })
+        vim.hl.on_yank({ higroup = "Visual", timeout = 200 })
     end,
 })
