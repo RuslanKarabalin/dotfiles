@@ -17,11 +17,9 @@ eval "$(mise activate zsh)"
 aup() {
     omz update
 
-    brew update
-    brew upgrade --greedy
-    brew autoremove
-    brew cleanup --prune=all -s
-    brew doctor
+    yay -Syu
+    yay -Yc
+    yay -Scc
 
     rustup update
 }
