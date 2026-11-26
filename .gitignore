@@ -2,7 +2,7 @@
 
 !.config
 !.config/ghostty
-!.config/ghostty/config
+!.config/ghostty/config.ghostty
 !.config/nvim
 !.config/nvim/init.lua
 
