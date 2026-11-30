@@ -9,10 +9,7 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
-eval "$(mise activate zsh)"
-
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 aup() {
     omz update
@@ -20,6 +17,4 @@ aup() {
     yay -Syu
     yay -Yc
     yay -Scc
-
-    rustup update
 }
