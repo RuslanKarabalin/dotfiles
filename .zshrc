@@ -12,10 +12,13 @@ source $ZSH/oh-my-zsh.sh
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
+eval "$(mise activate zsh)"
+
 aup() {
     omz update
 
-    yay -Syu
-    yay -Yc
-    yay -Scc
+    yes | yay -Syu
+    sudo rm -rf /var/cache/pacman/pkg/download-*
+    yes | yay -Yc
+    yes | yay -Scc
 }
