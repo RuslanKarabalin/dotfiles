@@ -8,6 +8,8 @@
 - Use Russian and English letters, digits, and ASCII punctuation
   in newly written prose
 - Use ordinary spaces, hyphens, straight quotes, and three dots
+- In source code, comments, and UI strings, use straight ASCII quotes
+  and ordinary ASCII punctuation as well
 - Write comparison operators as `>=` and `<=`
 - Do not introduce typographic dashes, smart quotes, or emoji
 - Do not normalize unrelated existing text as part of another task
