@@ -18,5 +18,5 @@ aup() {
     omz update
 
     yes | yay -Syu || return 1
-    yes | sudo paccache -rk3
+    sudo paccache -rk3
 }
