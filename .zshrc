@@ -17,8 +17,6 @@ eval "$(mise activate zsh)"
 aup() {
     omz update
 
-    yes | yay -Syu
-    sudo rm -rf /var/cache/pacman/pkg/download-*
-    yes | yay -Yc
-    yes | yay -Scc
+    yes | yay -Syu || return 1
+    yes | sudo paccache -rk3
 }
